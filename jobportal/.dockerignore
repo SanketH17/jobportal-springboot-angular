@@ -1,0 +1,31 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Maven build outputs
+target/
+
+# Docker files
+Dockerfile
+.dockerignore
+compose.yml
+docker-compose*.yml
+
+# Docs
+*.md
+API_Testings.md
+HELP.md
+
+# Local config overrides
+.env
+.env.*
+
+# OS artifacts
+.DS_Store
+Thumbs.db

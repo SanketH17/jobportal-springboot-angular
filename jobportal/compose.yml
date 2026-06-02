@@ -1,0 +1,13 @@
+
+services:
+  dbservice:
+    image: mysql:latest
+    container_name: jobportaldb
+    restart: always
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: jobportal
+    volumes:
+      - "C:/Users/Sanket Harvande/OneDrive/Desktop/All_Stufs/Springboot Projects for Resume/jobportal/jobportaldata:/var/lib/mysql"

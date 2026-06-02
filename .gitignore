@@ -1,0 +1,21 @@
+﻿# ── Database volume (never commit raw MySQL data) ──
+jobportaldata/
+
+# ── Backend (Spring Boot / Maven) ──
+jobportal/target/
+jobportal/.mvn/wrapper/maven-wrapper.jar
+jobportal/.idea/
+jobportal/*.iml
+jobportal/*.iws
+jobportal/*.ipr
+
+# ── Frontend (Angular / Node) ──
+jobportal-ui/node_modules/
+jobportal-ui/dist/
+jobportal-ui/.angular/cache/
+jobportal-ui/coverage/
+
+# ── OS / editor ──
+.DS_Store
+Thumbs.db
+*.log
