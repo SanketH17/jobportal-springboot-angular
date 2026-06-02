@@ -1,0 +1,219 @@
+<!-- Toast -->
+<div class="toast-stack" *ngIf="successMessage || toastErrorMessage">
+  <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert error" *ngIf="toastErrorMessage">{{ toastErrorMessage }}</div>
+</div>
+
+<section class="job-detail-page">
+  <div class="detail-container">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a routerLink="/companies">Home</a>
+      <span class="sep">/</span>
+      <a routerLink="/jobs">Jobs</a>
+      <span class="sep">/</span>
+      <span>{{ job?.title || 'Job Detail' }}</span>
+    </nav>
+
+    <!-- Loading skeleton -->
+    <ng-container *ngIf="isLoading">
+      <div class="detail-card skeleton-mode">
+        <div class="skeleton-logo-lg"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-line skeleton-line--xl"></div>
+          <div class="skeleton-line skeleton-line--lg"></div>
+          <div class="skeleton-line skeleton-line--md"></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Error -->
+    <div class="empty-state" *ngIf="!isLoading && errorMessage">
+      <div class="empty-icon">⚠️</div>
+      <h3>{{ errorMessage }}</h3>
+      <a routerLink="/jobs" class="primary-button">Back to Jobs</a>
+    </div>
+
+    <!-- Detail Card -->
+    <div class="detail-card" *ngIf="!isLoading && !errorMessage && job">
+
+      <!-- Header -->
+      <div class="detail-header">
+        <div class="company-logo">
+          <img
+            *ngIf="job.companyLogo"
+            [src]="job.companyLogo"
+            [alt]="job.companyName"
+            class="logo-img"
+          />
+          <span *ngIf="!job.companyLogo" class="logo-letter">
+            {{ (job.companyName || 'C').charAt(0) }}
+          </span>
+        </div>
+
+        <div class="header-info">
+          <h1 class="job-title">{{ job.title }}</h1>
+          <div class="job-meta">
+            <span class="company-name">{{ job.companyName }}</span>
+            <span class="dot">•</span>
+            <span class="location">
+              <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              {{ job.location || 'N/A' }}
+            </span>
+            <span class="dot">•</span>
+            <span>{{ job.jobType || 'N/A' }}</span>
+          </div>
+
+          <div class="badge-row">
+            <span [class]="getWorkTypeClass(job.workType)">{{ job.workType || 'N/A' }}</span>
+            <span class="badge badge--primary" *ngIf="job.category">{{ job.category }}</span>
+            <span class="badge badge--purple" *ngIf="job.experienceLevel">{{ job.experienceLevel }}</span>
+            <span class="badge badge--yellow" *ngIf="job.featured">⭐ Featured</span>
+            <span class="badge badge--red" *ngIf="job.urgent">🔥 Urgent</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="header-actions">
+          <!-- Save toggle for job seekers -->
+          <button
+            *ngIf="(authService.isJobSeeker$ | async)"
+            type="button"
+            class="save-btn"
+            [class.save-btn--saved]="isSaved"
+            (click)="toggleSave()"
+            [title]="isSaved ? 'Remove from saved' : 'Save job'"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" class="heart-icon">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span>{{ isSaved ? 'Saved' : 'Save' }}</span>
+          </button>
+
+          <!-- Apply / Withdraw for job seekers -->
+          <ng-container *ngIf="(authService.isJobSeeker$ | async)">
+            <button
+              *ngIf="!isApplied"
+              type="button"
+              class="primary-button"
+              (click)="openApplyModal()"
+            >
+              Apply Now
+            </button>
+            <button
+              *ngIf="isApplied"
+              type="button"
+              class="withdraw-button"
+              (click)="openWithdrawModal()"
+            >
+              Withdraw Application
+            </button>
+          </ng-container>
+
+          <!-- Login prompt for guests -->
+          <a
+            *ngIf="!(authService.currentUser$ | async)"
+            routerLink="/login"
+            class="primary-button"
+          >
+            Log In to Apply
+          </a>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <div class="stat">
+          <span class="stat-label">Salary</span>
+          <span class="stat-value">{{ formatSalary(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryPeriod) }}</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Posted</span>
+          <span class="stat-value">{{ getTimeAgo(job.postedDate) }}</span>
+        </div>
+        <div class="stat" *ngIf="job.applicationsCount !== undefined">
+          <span class="stat-label">Applicants</span>
+          <span class="stat-value">{{ job.applicationsCount }}</span>
+        </div>
+        <div class="stat" *ngIf="job.applicationDeadline">
+          <span class="stat-label">Deadline</span>
+          <span class="stat-value">{{ job.applicationDeadline | date:'mediumDate' }}</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="section" *ngIf="job.description">
+        <h2 class="section-title">Job Description</h2>
+        <p class="section-text">{{ job.description }}</p>
+      </div>
+
+      <!-- Requirements -->
+      <div class="section" *ngIf="parseList(job.requirements).length">
+        <h2 class="section-title">Requirements</h2>
+        <ul class="bullet-list">
+          <li *ngFor="let req of parseList(job.requirements)">{{ req }}</li>
+        </ul>
+      </div>
+
+      <!-- Benefits -->
+      <div class="section" *ngIf="parseList(job.benefits).length">
+        <h2 class="section-title">Benefits</h2>
+        <ul class="bullet-list">
+          <li *ngFor="let benefit of parseList(job.benefits)">{{ benefit }}</li>
+        </ul>
+      </div>
+
+      <!-- Apply CTA at bottom -->
+      <div class="apply-cta" *ngIf="(authService.isJobSeeker$ | async) && !isApplied">
+        <p>Ready to take the next step?</p>
+        <button type="button" class="primary-button" (click)="openApplyModal()">Apply Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Apply Modal -->
+<div class="modal-backdrop" *ngIf="showApplyModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Apply for <strong>{{ job?.title }}</strong></h3>
+      <button type="button" class="modal-close" (click)="closeApplyModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-subtitle">{{ job?.companyName }} — {{ job?.location }}</p>
+      <label class="form-label">Cover Letter <span class="optional">(optional)</span></label>
+      <textarea
+        class="form-textarea"
+        rows="6"
+        placeholder="Tell the employer why you're a great fit..."
+        [(ngModel)]="coverLetter"
+      ></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="ghost-button" (click)="closeApplyModal()" [disabled]="isApplying">Cancel</button>
+      <button type="button" class="primary-button" (click)="confirmApply()" [disabled]="isApplying">
+        {{ isApplying ? 'Submitting...' : 'Submit Application' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal-backdrop" *ngIf="showWithdrawModal">
+  <div class="modal-card modal-card--sm">
+    <div class="modal-icon danger">!</div>
+    <h3 class="modal-title">Withdraw Application?</h3>
+    <p class="modal-text">Are you sure you want to withdraw your application? This action cannot be undone.</p>
+    <div class="modal-actions modal-actions--center">
+      <button type="button" class="ghost-button" (click)="closeWithdrawModal()" [disabled]="isWithdrawing">Cancel</button>
+      <button type="button" class="danger-button" (click)="confirmWithdraw()" [disabled]="isWithdrawing">
+        {{ isWithdrawing ? 'Withdrawing...' : 'Yes, Withdraw' }}
+      </button>
+    </div>
+  </div>
+</div>

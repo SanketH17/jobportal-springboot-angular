@@ -1,0 +1,135 @@
+<div class="login-page">
+	<div class="login-bg">
+		<span class="login-orb login-orb--primary"></span>
+		<span class="login-orb login-orb--accent"></span>
+	</div>
+
+	<div class="login-shell">
+		<div class="login-card">
+			<div class="login-header">
+				<h1>Welcome Back</h1>
+				<p>Sign in to your JobPortal account</p>
+			</div>
+
+			<div class="demo-section">
+				<button
+					type="button"
+					class="demo-toggle"
+					(click)="showDemoCredentials = !showDemoCredentials"
+				>
+					{{ showDemoCredentials ? 'Hide' : 'Show' }} Demo Credentials
+				</button>
+
+				<div class="demo-panel" *ngIf="showDemoCredentials">
+					<p>Try these demo accounts:</p>
+					<div class="demo-list">
+						<button type="button" class="demo-item" (click)="fillDemoCredentials('employer')">
+							<div class="demo-title demo-title--purple">Employer</div>
+							<div class="demo-subtitle">sanjana&#64;gmail.com / EazyBytes&#64;1803</div>
+						</button>
+						<button type="button" class="demo-item" (click)="fillDemoCredentials('jobSeeker')">
+							<div class="demo-title demo-title--blue">Job Seeker</div>
+							<div class="demo-subtitle">john&#64;gmail.com / EazyBytes&#64;1803</div>
+						</button>
+						<button type="button" class="demo-item" (click)="fillDemoCredentials('admin')">
+							<div class="demo-title demo-title--blue">Admin</div>
+							<div class="demo-subtitle">admin&#64;gmail.com / EazyBytes&#64;1803</div>
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+				<div class="form-field">
+					<label for="username">Email Address</label>
+					<div class="input-wrapper">
+						<input
+							id="username"
+							type="email"
+							class="login-input"
+							formControlName="username"
+							placeholder="Enter your email"
+							[class.invalid]="usernameCtrl.touched && usernameCtrl.invalid"
+						/>
+						<span class="input-icon" aria-hidden="true">
+							<svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
+								></path>
+							</svg>
+						</span>
+					</div>
+					<div class="field-error" *ngIf="usernameCtrl.touched && usernameCtrl.errors">
+						<span *ngIf="usernameCtrl.errors['required']">Email is required.</span>
+						<span *ngIf="usernameCtrl.errors['email']">Enter a valid email.</span>
+					</div>
+				</div>
+
+				<div class="form-field">
+					<label for="password">Password</label>
+					<div class="input-wrapper">
+						<input
+							id="password"
+							type="password"
+							class="login-input"
+							formControlName="password"
+							placeholder="Enter your password"
+							[class.invalid]="passwordCtrl.touched && passwordCtrl.invalid"
+						/>
+						<span class="input-icon" aria-hidden="true">
+							<svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+								></path>
+							</svg>
+						</span>
+					</div>
+					<div class="field-error" *ngIf="passwordCtrl.touched && passwordCtrl.errors">
+						<span *ngIf="passwordCtrl.errors['required']">Password is required.</span>
+					</div>
+				</div>
+
+				<div class="alert alert-success" *ngIf="successMessage">
+					<svg class="alert-icon" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+						<path
+							fill-rule="evenodd"
+							d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+							clip-rule="evenodd"
+						></path>
+					</svg>
+					<span>{{ successMessage }}</span>
+				</div>
+
+				<div class="alert alert-error" *ngIf="errorMessage">
+					<svg class="alert-icon" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+						<path
+							fill-rule="evenodd"
+							d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+							clip-rule="evenodd"
+						></path>
+					</svg>
+					<span>{{ errorMessage }}</span>
+				</div>
+
+				<button class="login-button" type="submit" [disabled]="isLoading">
+					<ng-container *ngIf="isLoading; else loginLabel">
+						<span class="spinner" aria-hidden="true"></span>
+						<span>Signing In...</span>
+					</ng-container>
+					<ng-template #loginLabel>Sign In</ng-template>
+				</button>
+
+				<div class="login-footer">
+					<span>Don't have an account? </span>
+					<a routerLink="/register">Create Account</a>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>

@@ -1,0 +1,270 @@
+<section class="jobs-page">
+  <!-- Toast -->
+  <div class="toast-stack" *ngIf="successMessage || toastErrorMessage">
+    <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+    <div class="alert error" *ngIf="toastErrorMessage">{{ toastErrorMessage }}</div>
+  </div>
+
+  <div class="jobs-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1>Browse Jobs</h1>
+        <p>Find your next opportunity from {{ allJobs.length }} available positions</p>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-card">
+      <div class="filters-grid">
+        <div class="filter-group filter-group--search">
+          <input
+            type="text"
+            class="filter-input"
+            placeholder="Search jobs or companies..."
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="applyFilters()"
+          />
+        </div>
+        <div class="filter-group">
+          <input
+            type="text"
+            class="filter-input"
+            placeholder="Location..."
+            [(ngModel)]="locationFilter"
+            (ngModelChange)="applyFilters()"
+          />
+        </div>
+        <div class="filter-group">
+          <select class="filter-select" [(ngModel)]="categoryFilter" (ngModelChange)="applyFilters()">
+            <option value="">All Categories</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <select class="filter-select" [(ngModel)]="experienceFilter" (ngModelChange)="applyFilters()">
+            <option value="">All Experience</option>
+            <option *ngFor="let lvl of experienceLevels" [value]="lvl">{{ lvl }}</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <select class="filter-select" [(ngModel)]="workTypeFilter" (ngModelChange)="applyFilters()">
+            <option value="">All Work Types</option>
+            <option *ngFor="let wt of workTypes" [value]="wt">{{ wt }}</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <select class="filter-select" [(ngModel)]="sortBy" (ngModelChange)="applyFilters()">
+            <option value="recent">Most Recent</option>
+            <option value="salary-high">Salary: High to Low</option>
+            <option value="salary-low">Salary: Low to High</option>
+            <option value="company">Company Name</option>
+          </select>
+        </div>
+      </div>
+      <div class="filters-row2">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="remoteOnly" (ngModelChange)="applyFilters()" />
+          Remote Only
+        </label>
+        <span class="results-count">{{ filteredJobs.length }} jobs found</span>
+        <button type="button" class="reset-button" (click)="resetFilters()">Reset Filters</button>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <ng-container *ngIf="isLoading">
+      <div class="job-card skeleton-card" *ngFor="let _ of skeletonItems">
+        <div class="skeleton-logo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-line skeleton-line--lg"></div>
+          <div class="skeleton-line skeleton-line--md"></div>
+          <div class="skeleton-line skeleton-line--sm"></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Error State -->
+    <div class="empty-state" *ngIf="!isLoading && errorMessage">
+      <div class="empty-icon">⚠️</div>
+      <h3>Failed to load jobs</h3>
+      <p>{{ errorMessage }}</p>
+      <button type="button" class="primary-button" (click)="loadJobs()">Try Again</button>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && !errorMessage && filteredJobs.length === 0">
+      <div class="empty-icon">🔍</div>
+      <h3>No jobs found</h3>
+      <p>Try adjusting your filters or search terms.</p>
+      <button type="button" class="secondary-button" (click)="resetFilters()">Clear Filters</button>
+    </div>
+
+    <!-- Job Cards -->
+    <ng-container *ngIf="!isLoading && !errorMessage && paginatedJobs.length > 0">
+      <div class="job-card" *ngFor="let job of paginatedJobs; trackBy: trackById">
+        <div class="job-card__logo">
+          <img
+            *ngIf="job.companyLogo"
+            [src]="job.companyLogo"
+            [alt]="job.companyName"
+            class="logo-img"
+            (error)="hideLogoAndShowFallback($event, job)"
+          />
+          <span class="logo-fallback" [class.logo-fallback--visible]="!job.companyLogo">
+            {{ (job.companyName || 'C').charAt(0) }}
+          </span>
+        </div>
+
+        <div class="job-card__body">
+          <div class="job-card__header">
+            <a [routerLink]="['/jobs', job.id]" class="job-title">{{ job.title }}</a>
+            <button
+              *ngIf="(authService.isJobSeeker$ | async)"
+              type="button"
+              class="save-btn"
+              [class.save-btn--saved]="isJobSaved(job.id)"
+              (click)="toggleSave(job)"
+              [title]="isJobSaved(job.id) ? 'Remove from saved' : 'Save job'"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" class="heart-icon">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="job-meta">
+            <span class="company-name">{{ job.companyName }}</span>
+            <span class="dot">•</span>
+            <span class="location">
+              <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              {{ job.location || 'N/A' }}
+            </span>
+            <span class="dot">•</span>
+            <span>{{ job.jobType || 'N/A' }}</span>
+          </div>
+
+          <div class="badge-row">
+            <span [class]="getWorkTypeClass(job.workType)">{{ job.workType || 'N/A' }}</span>
+            <span class="badge badge--primary" *ngIf="job.category">{{ job.category }}</span>
+            <span class="badge badge--purple" *ngIf="job.experienceLevel">{{ job.experienceLevel }}</span>
+            <span class="badge badge--yellow" *ngIf="job.featured">⭐ Featured</span>
+            <span class="badge badge--red" *ngIf="job.urgent">🔥 Urgent</span>
+          </div>
+
+          <div class="job-card__footer">
+            <div class="salary">{{ formatSalary(job.salaryMin, job.salaryMax, job.salaryCurrency) }}
+              <span class="salary-period" *ngIf="job.salaryPeriod">/ {{ job.salaryPeriod }}</span>
+            </div>
+            <div class="footer-right">
+              <span class="time-ago">{{ getTimeAgo(job.postedDate) }}</span>
+
+              <!-- Not authenticated or not a job seeker -->
+              <ng-container *ngIf="!(authService.isJobSeeker$ | async)">
+                <a [routerLink]="['/jobs', job.id]" class="secondary-button">View Details</a>
+              </ng-container>
+
+              <!-- Job seeker actions -->
+              <ng-container *ngIf="authService.isJobSeeker$ | async">
+                <button
+                  *ngIf="!isJobApplied(job.id)"
+                  type="button"
+                  class="primary-button"
+                  (click)="openApplyModal(job)"
+                >
+                  Apply Now
+                </button>
+                <button
+                  *ngIf="isJobApplied(job.id)"
+                  type="button"
+                  class="withdraw-button"
+                  (click)="openWithdrawModal(job.id)"
+                >
+                  Withdraw
+                </button>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" *ngIf="totalPages > 1">
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === 1"
+          (click)="goToPage(currentPage - 1)"
+        >
+          ‹ Prev
+        </button>
+        <button
+          type="button"
+          class="page-btn"
+          *ngFor="let page of getPageNumbers()"
+          [class.page-btn--active]="page === currentPage"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="goToPage(currentPage + 1)"
+        >
+          Next ›
+        </button>
+      </div>
+    </ng-container>
+  </div>
+</section>
+
+<!-- Apply Modal -->
+<div class="modal-backdrop" *ngIf="showApplyModal && pendingApplyJob">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Apply for <strong>{{ pendingApplyJob.title }}</strong></h3>
+      <button type="button" class="modal-close" (click)="closeApplyModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-subtitle">{{ pendingApplyJob.companyName }} — {{ pendingApplyJob.location }}</p>
+      <label class="form-label">Cover Letter <span class="optional">(optional)</span></label>
+      <textarea
+        class="form-textarea"
+        rows="5"
+        placeholder="Tell the employer why you're a great fit..."
+        [(ngModel)]="coverLetter"
+      ></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="ghost-button" (click)="closeApplyModal()" [disabled]="isApplying">
+        Cancel
+      </button>
+      <button type="button" class="primary-button" (click)="confirmApply()" [disabled]="isApplying">
+        {{ isApplying ? 'Submitting...' : 'Submit Application' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal-backdrop" *ngIf="showWithdrawModal">
+  <div class="modal-card">
+    <div class="modal-icon danger">!</div>
+    <h3>Withdraw Application?</h3>
+    <p>Are you sure you want to withdraw your application? This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="ghost-button" (click)="closeWithdrawModal()" [disabled]="isWithdrawing">
+        Cancel
+      </button>
+      <button type="button" class="danger-button" (click)="confirmWithdraw()" [disabled]="isWithdrawing">
+        {{ isWithdrawing ? 'Withdrawing...' : 'Yes, Withdraw' }}
+      </button>
+    </div>
+  </div>
+</div>

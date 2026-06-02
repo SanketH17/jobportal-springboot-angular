@@ -1,0 +1,122 @@
+<section class="user-search">
+  <div class="user-search-container">
+    <div class="page-header">
+      <div>
+        <h1>User Management</h1>
+        <p>Search users, elevate roles, and assign companies</p>
+      </div>
+    </div>
+
+    <div class="toast-stack" *ngIf="successMessage || errorMessage">
+      <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    </div>
+
+    <!-- Search Card -->
+    <div class="card">
+      <h2>Search User by Email</h2>
+
+      <form class="search-row" [formGroup]="searchForm" (ngSubmit)="searchUser()">
+        <div class="input-wrap" [class.has-error]="searchForm.get('email')?.invalid && searchForm.get('email')?.touched">
+          <input
+            id="search-email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter user email address"
+            autocomplete="off"
+          />
+          <span class="field-error" *ngIf="searchForm.get('email')?.hasError('required') && searchForm.get('email')?.touched">
+            Email is required.
+          </span>
+          <span class="field-error" *ngIf="searchForm.get('email')?.hasError('email') && searchForm.get('email')?.touched">
+            Please enter a valid email address.
+          </span>
+        </div>
+        <button type="submit" class="search-button" [disabled]="isSearching">
+          {{ isSearching ? 'Searching...' : 'Search User' }}
+        </button>
+      </form>
+
+      <div class="search-error" *ngIf="searchError">{{ searchError }}</div>
+    </div>
+
+    <!-- User Result Card -->
+    <div class="card user-card" *ngIf="searchedUser">
+      <h2>User Found</h2>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Name</span>
+          <span class="info-value">{{ searchedUser.name }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Email</span>
+          <span class="info-value">{{ searchedUser.email }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Mobile Number</span>
+          <span class="info-value">{{ searchedUser.mobileNumber || 'N/A' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Current Role</span>
+          <span [class]="getRoleClass(searchedUser.role)">{{ searchedUser.role }}</span>
+        </div>
+        <div class="info-item" *ngIf="searchedUser.companyName">
+          <span class="info-label">Assigned Company</span>
+          <span class="info-value">{{ searchedUser.companyName }}</span>
+        </div>
+        <div class="info-item" *ngIf="searchedUser.createdAt">
+          <span class="info-label">Member Since</span>
+          <span class="info-value">{{ formatDate(searchedUser.createdAt) }}</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions" [formGroup]="searchForm">
+
+        <!-- Elevate to Employer (only for job seekers) -->
+        <ng-container *ngIf="searchedUser.role === 'ROLE_JOB_SEEKER'">
+          <button
+            type="button"
+            class="elevate-button"
+            (click)="elevateToEmployer()"
+            [disabled]="isElevating"
+          >
+            {{ isElevating ? 'Elevating...' : 'Elevate to Employer' }}
+          </button>
+        </ng-container>
+
+        <!-- Assign Company (only for employers) -->
+        <ng-container *ngIf="searchedUser.role === 'ROLE_EMPLOYER'">
+          <div class="assign-row">
+            <label class="assign-label">
+              {{ searchedUser.companyId ? 'Reassign Company' : 'Assign Company' }}
+            </label>
+            <div class="assign-controls">
+              <select formControlName="selectedCompanyId" [disabled]="isAssigning">
+                <option value="">-- Select a company --</option>
+                <option *ngFor="let company of companies" [value]="company.id">
+                  {{ company.name }}
+                </option>
+              </select>
+              <button
+                type="button"
+                class="assign-button"
+                (click)="assignCompany()"
+                [disabled]="!searchForm.value.selectedCompanyId || isAssigning"
+              >
+                {{ isAssigning ? 'Assigning...' : 'Assign' }}
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Admin notice -->
+        <div class="admin-notice" *ngIf="searchedUser.role === 'ROLE_ADMIN'">
+          Admin users cannot be elevated or assigned to companies.
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,99 @@
+<div class="auth-page">
+	<div class="auth-bg">
+		<span class="orb orb-one"></span>
+		<span class="orb orb-two"></span>
+	</div>
+
+	<div class="auth-card">
+		<div class="auth-header">
+			<h2>Join JobPortal</h2>
+			<p>Create your account and start your journey</p>
+		</div>
+
+		<form class="auth-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+			<div class="form-field">
+				<label for="name">Full name</label>
+				<input
+					id="name"
+					type="text"
+					class="auth-input"
+					formControlName="name"
+					placeholder="John Tester"
+					[class.invalid]="nameCtrl.touched && nameCtrl.invalid"
+				/>
+				<div class="error" *ngIf="nameCtrl.touched && nameCtrl.errors">
+					<span *ngIf="nameCtrl.errors['required']">Name is required.</span>
+					<span *ngIf="nameCtrl.errors['minlength'] || nameCtrl.errors['maxlength']">
+						Name must be 5-30 characters.
+					</span>
+				</div>
+				<div class="error" *ngIf="fieldErrors.name">{{ fieldErrors.name }}</div>
+			</div>
+
+			<div class="form-field">
+				<label for="email">Email</label>
+				<input
+					id="email"
+					type="email"
+					class="auth-input"
+					formControlName="email"
+					placeholder="john.tester@gmail.com"
+					[class.invalid]="emailCtrl.touched && emailCtrl.invalid"
+				/>
+				<div class="error" *ngIf="emailCtrl.touched && emailCtrl.errors">
+					<span *ngIf="emailCtrl.errors['required']">Email is required.</span>
+					<span *ngIf="emailCtrl.errors['email']">Enter a valid email.</span>
+				</div>
+				<div class="error" *ngIf="fieldErrors.email">{{ fieldErrors.email }}</div>
+			</div>
+
+			<div class="form-field">
+				<label for="mobileNumber">Mobile number</label>
+				<input
+					id="mobileNumber"
+					type="tel"
+					class="auth-input"
+					formControlName="mobileNumber"
+					placeholder="9876543210"
+					[class.invalid]="mobileNumberCtrl.touched && mobileNumberCtrl.invalid"
+				/>
+				<div class="error" *ngIf="mobileNumberCtrl.touched && mobileNumberCtrl.errors">
+					<span *ngIf="mobileNumberCtrl.errors['required']">Mobile number is required.</span>
+					<span *ngIf="mobileNumberCtrl.errors['pattern']">Enter a 10-digit mobile number.</span>
+				</div>
+				<div class="error" *ngIf="fieldErrors.mobileNumber">{{ fieldErrors.mobileNumber }}</div>
+			</div>
+
+			<div class="form-field">
+				<label for="password">Password</label>
+				<input
+					id="password"
+					type="password"
+					class="auth-input"
+					formControlName="password"
+					placeholder="Create a strong password"
+					[class.invalid]="passwordCtrl.touched && passwordCtrl.invalid"
+				/>
+				<div class="error" *ngIf="passwordCtrl.touched && passwordCtrl.errors">
+					<span *ngIf="passwordCtrl.errors['required']">Password is required.</span>
+					<span *ngIf="passwordCtrl.errors['minlength'] || passwordCtrl.errors['maxlength']">
+						Password must be 8-20 characters.
+					</span>
+				</div>
+				<div class="error" *ngIf="fieldErrors.password">{{ fieldErrors.password }}</div>
+			</div>
+
+			<button class="auth-button" type="submit" [disabled]="isLoading">
+				{{ isLoading ? 'Creating account...' : 'Register' }}
+			</button>
+		</form>
+
+		<div class="message success" *ngIf="successMessage">{{ successMessage }}</div>
+		<div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+		<div class="auth-footer">
+			<span>Already have an account?</span>
+			<a routerLink="/login">Sign In</a>
+		</div>
+	</div>
+</div>

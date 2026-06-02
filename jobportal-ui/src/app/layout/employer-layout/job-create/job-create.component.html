@@ -1,0 +1,201 @@
+<section class="job-create">
+  <div class="job-create__container">
+    <div class="job-create__header">
+      <h1>Post a New Job</h1>
+      <p>Share role details to attract the right candidates.</p>
+    </div>
+
+    <div class="job-card">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="job-form">
+        <div class="form-section">
+          <h2>Basic Information</h2>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Job Title *</label>
+              <input type="text" formControlName="title" placeholder="e.g., Senior Software Engineer" />
+              <span class="field-error" *ngIf="titleCtrl.touched && titleCtrl.hasError('required')">
+                Job title is required
+              </span>
+              <span class="field-error" *ngIf="fieldErrors.title">{{ fieldErrors.title }}</span>
+            </div>
+
+            <div class="form-field">
+              <label>Location *</label>
+              <input type="text" formControlName="location" placeholder="e.g., San Francisco, CA" />
+              <span class="field-error" *ngIf="locationCtrl.touched && locationCtrl.hasError('required')">
+                Location is required
+              </span>
+              <span class="field-error" *ngIf="fieldErrors.location">{{ fieldErrors.location }}</span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Job Description *</label>
+            <textarea
+              formControlName="description"
+              rows="6"
+              placeholder="Describe the role, responsibilities, and what you're looking for..."
+            ></textarea>
+            <span
+              class="field-error"
+              *ngIf="descriptionCtrl.touched && descriptionCtrl.hasError('required')"
+            >
+              Job description is required
+            </span>
+            <span class="field-error" *ngIf="fieldErrors.description">{{ fieldErrors.description }}</span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Job Details</h2>
+          <div class="form-grid four-columns">
+            <div class="form-field">
+              <label>Job Type</label>
+              <select formControlName="jobType">
+                <option *ngFor="let type of jobTypes" [value]="type">{{ type }}</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Work Type</label>
+              <select formControlName="workType">
+                <option *ngFor="let type of workTypes" [value]="type">{{ type }}</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Category</label>
+              <select formControlName="category">
+                <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Experience Level</label>
+              <select formControlName="experienceLevel">
+                <option *ngFor="let level of experienceLevels" [value]="level">{{ level }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Compensation</h2>
+          <div class="form-grid four-columns">
+            <div class="form-field">
+              <label>Minimum Salary *</label>
+              <input type="number" formControlName="salaryMin" placeholder="50000" />
+              <span class="field-error" *ngIf="salaryMinCtrl.touched && salaryMinCtrl.hasError('required')">
+                Minimum salary is required
+              </span>
+              <span class="field-error" *ngIf="salaryMinCtrl.touched && salaryMinCtrl.hasError('min')">
+                Minimum salary must be at least 1000
+              </span>
+              <span class="field-error" *ngIf="fieldErrors.salaryMin">{{ fieldErrors.salaryMin }}</span>
+            </div>
+
+            <div class="form-field">
+              <label>Maximum Salary *</label>
+              <input type="number" formControlName="salaryMax" placeholder="80000" />
+              <span class="field-error" *ngIf="salaryMaxCtrl.touched && salaryMaxCtrl.hasError('required')">
+                Maximum salary is required
+              </span>
+              <span class="field-error" *ngIf="salaryMaxCtrl.touched && salaryMaxCtrl.hasError('min')">
+                Maximum salary must be at least 1000
+              </span>
+              <span
+                class="field-error"
+                *ngIf="salaryMaxCtrl.touched && form.hasError('salaryRange')"
+              >
+                Maximum salary must be higher than minimum salary
+              </span>
+              <span class="field-error" *ngIf="fieldErrors.salaryMax">{{ fieldErrors.salaryMax }}</span>
+            </div>
+
+            <div class="form-field">
+              <label>Currency</label>
+              <select formControlName="salaryCurrency">
+                <option *ngFor="let currency of currencies" [value]="currency">{{ currency }}</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Period</label>
+              <select formControlName="salaryPeriod">
+                <option *ngFor="let period of salaryPeriods" [value]="period">
+                  {{ period | titlecase }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Application Deadline</h2>
+          <div class="form-field">
+            <label>Deadline (Optional)</label>
+            <input type="date" formControlName="applicationDeadline" [attr.min]="minDate" />
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Additional Options</h2>
+          <div class="option-grid">
+            <label class="checkbox-option">
+              <input type="checkbox" formControlName="featured" />
+              <span>Featured Job</span>
+            </label>
+            <label class="checkbox-option">
+              <input type="checkbox" formControlName="urgent" />
+              <span>Urgent Hiring</span>
+            </label>
+            <label class="checkbox-option">
+              <input type="checkbox" formControlName="remote" />
+              <span>Remote Friendly</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Requirements *</h2>
+          <div class="array-field" *ngFor="let ctrl of requirementsCtrl.controls; let i = index">
+            <input [formControl]="$any(ctrl)" type="text" placeholder="e.g., 3+ years of React experience" />
+            <button type="button" class="icon-button" (click)="removeRequirement(i)" [disabled]="requirementsCtrl.length <= 1">
+              Remove
+            </button>
+          </div>
+          <button type="button" class="link-button" (click)="addRequirement()">+ Add Requirement</button>
+          <span class="field-error" *ngIf="requirementsCtrl.hasError('required') && (requirementsCtrl.touched || hasSubmitted)">
+            At least one requirement is needed
+          </span>
+          <span class="field-error" *ngIf="fieldErrors.requirements">{{ fieldErrors.requirements }}</span>
+        </div>
+
+        <div class="form-section">
+          <h2>Benefits &amp; Perks *</h2>
+          <div class="array-field" *ngFor="let ctrl of benefitsCtrl.controls; let i = index">
+            <input [formControl]="$any(ctrl)" type="text" placeholder="e.g., Health insurance, Flexible hours" />
+            <button type="button" class="icon-button" (click)="removeBenefit(i)" [disabled]="benefitsCtrl.length <= 1">
+              Remove
+            </button>
+          </div>
+          <button type="button" class="link-button" (click)="addBenefit()">+ Add Benefit</button>
+          <span class="field-error" *ngIf="benefitsCtrl.hasError('required') && (benefitsCtrl.touched || hasSubmitted)">
+            At least one benefit is needed
+          </span>
+          <span class="field-error" *ngIf="fieldErrors.benefits">{{ fieldErrors.benefits }}</span>
+        </div>
+
+        <div class="form-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+        <div class="form-actions">
+          <button type="button" class="ghost-button" (click)="cancel()">Cancel</button>
+          <button type="submit" class="primary-button" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">Post Job</span>
+            <span *ngIf="isSubmitting" class="spinner">Posting Job...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

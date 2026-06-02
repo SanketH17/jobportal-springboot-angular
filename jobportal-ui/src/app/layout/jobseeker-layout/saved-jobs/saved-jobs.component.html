@@ -1,0 +1,141 @@
+<!-- Toast -->
+<div class="toast-stack" *ngIf="successMessage || toastErrorMessage">
+  <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert error" *ngIf="toastErrorMessage">{{ toastErrorMessage }}</div>
+</div>
+
+<section class="saved-jobs-page">
+  <div class="saved-container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1>Saved Jobs</h1>
+        <p>Your bookmarked jobs for future reference</p>
+      </div>
+      <div class="count-badge" *ngIf="!isLoading">
+        <span class="count-num">{{ savedJobs.length }}</span>
+        <span class="count-label">Saved</span>
+      </div>
+    </div>
+
+    <!-- Skeleton -->
+    <ng-container *ngIf="isLoading">
+      <div class="job-card skeleton-card" *ngFor="let _ of skeletonItems">
+        <div class="skeleton-logo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-line skeleton-line--lg"></div>
+          <div class="skeleton-line skeleton-line--md"></div>
+          <div class="skeleton-line skeleton-line--sm"></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Error -->
+    <div class="empty-state" *ngIf="!isLoading && errorMessage">
+      <div class="empty-icon">⚠️</div>
+      <h3>{{ errorMessage }}</h3>
+    </div>
+
+    <!-- Empty -->
+    <div class="empty-state" *ngIf="!isLoading && !errorMessage && savedJobs.length === 0">
+      <div class="empty-icon">💾</div>
+      <h3>No Saved Jobs Yet</h3>
+      <p>Browse jobs and save the ones you're interested in.</p>
+      <a routerLink="/jobs" class="primary-button">Browse Jobs</a>
+    </div>
+
+    <!-- Jobs List -->
+    <ng-container *ngIf="!isLoading && !errorMessage">
+      <div class="job-card" *ngFor="let sj of savedJobs; trackBy: trackById">
+
+        <!-- Logo / Initials -->
+        <div class="job-logo">
+          <img
+            *ngIf="sj.companyLogo"
+            [src]="sj.companyLogo"
+            [alt]="sj.companyName"
+            class="logo-img"
+          />
+          <span *ngIf="!sj.companyLogo" class="logo-letter">
+            {{ (sj.companyName || 'C').charAt(0) }}
+          </span>
+        </div>
+
+        <!-- Body -->
+        <div class="job-body">
+          <div class="job-top">
+            <a [routerLink]="['/jobs', sj.id]" class="job-title">{{ sj.title }}</a>
+            <span class="saved-at">Saved {{ getTimeAgo(sj.savedAt) }}</span>
+          </div>
+
+          <div class="job-meta">
+            <span class="company-name">{{ sj.companyName }}</span>
+            <span class="dot">•</span>
+            <span>{{ sj.location || 'N/A' }}</span>
+            <span class="dot">•</span>
+            <span>{{ sj.workType || 'N/A' }}</span>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge badge--primary" *ngIf="sj.jobType">{{ sj.jobType }}</span>
+            <span class="badge badge--gray" *ngIf="sj.experienceLevel">{{ sj.experienceLevel }}</span>
+          </div>
+        </div>
+
+        <!-- Footer actions -->
+        <div class="job-actions">
+          <span class="salary">{{ formatSalary(sj.salaryMin, sj.salaryMax) }}</span>
+
+          <div class="action-buttons">
+            <button
+              type="button"
+              class="ghost-button"
+              (click)="unsave(sj.id)"
+            >
+              ✕ Remove
+            </button>
+
+            <button
+              *ngIf="!isApplied(sj.id)"
+              type="button"
+              class="primary-button"
+              (click)="openApplyModal(sj)"
+            >
+              Apply
+            </button>
+
+            <span *ngIf="isApplied(sj.id)" class="applied-badge">✓ Applied</span>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+</section>
+
+<!-- Apply Modal -->
+<div class="modal-backdrop" *ngIf="showApplyModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Apply for <strong>{{ selectedJob?.title }}</strong></h3>
+      <button type="button" class="modal-close" (click)="closeApplyModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-subtitle">{{ selectedJob?.companyName }} — {{ selectedJob?.location }}</p>
+      <label class="form-label">Cover Letter <span class="optional">(optional)</span></label>
+      <textarea
+        class="form-textarea"
+        rows="5"
+        placeholder="Tell the employer why you're a great fit..."
+        [(ngModel)]="coverLetter"
+      ></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="ghost-button" (click)="closeApplyModal()" [disabled]="isApplying">Cancel</button>
+      <button type="button" class="primary-button" (click)="confirmApply()" [disabled]="isApplying">
+        {{ isApplying ? 'Submitting…' : 'Submit Application' }}
+      </button>
+    </div>
+  </div>
+</div>

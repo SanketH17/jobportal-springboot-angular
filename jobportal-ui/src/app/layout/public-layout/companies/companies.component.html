@@ -1,0 +1,297 @@
+﻿<section class="companies-page">
+
+  <!-- â”€â”€ Hero + Filters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div class="companies-hero">
+    <div class="hero-bg">
+      <span class="hero-orb hero-orb--primary"></span>
+      <span class="hero-orb hero-orb--accent"></span>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        Top Employers
+      </div>
+      <h1>
+        <span class="hero-title">Discover Top Companies</span>
+      </h1>
+      <p>Explore <strong>{{ companies.length }}</strong> companies actively hiring top talent</p>
+    </div>
+
+    <!-- Filter card -->
+    <div class="filter-card">
+      <div class="filter-row">
+        <div class="search-wrap">
+          <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search by company name…"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearchChange()"
+          />
+          <button *ngIf="searchTerm" type="button" class="clear-btn" (click)="clearSearch()" aria-label="Clear search">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="sort-wrap">
+          <select class="sort-select" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()">
+            <option value="name">Sort by Name</option>
+            <option value="jobs">Sort by Open Jobs</option>
+          </select>
+          <svg class="sort-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+      </div>
+      <div class="filter-meta" *ngIf="!isLoading && !errorMessage">
+        <span>{{ filteredCompanies.length }} {{ filteredCompanies.length === 1 ? 'company' : 'companies' }} found</span>
+        <button type="button" class="clear-link" *ngIf="searchTerm" (click)="clearSearch()">Clear filter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- â”€â”€ Content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div class="companies-content">
+
+    <!-- Loading skeletons -->
+    <ng-container *ngIf="isLoading">
+      <div class="results-header">
+        <div class="skel-line skel-line--h2"></div>
+        <div class="skel-line skel-line--p"></div>
+      </div>
+      <div class="companies-grid">
+        <div class="company-card skel-card" *ngFor="let _ of skeletonItems">
+          <div class="skel-logo-area">
+            <div class="skel-logo-circle shimmer"></div>
+          </div>
+          <div class="skel-body">
+            <div class="skel-line skel-line--name shimmer"></div>
+            <div class="skel-line skel-line--badge shimmer"></div>
+            <div class="skel-pill shimmer"></div>
+            <div class="skel-pill shimmer" style="width:78%"></div>
+            <div class="skel-pill shimmer" style="width:62%"></div>
+          </div>
+          <div class="skel-footer shimmer"></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Error state -->
+    <div class="empty-state" *ngIf="!isLoading && errorMessage">
+      <div class="empty-icon">⚠️</div>
+      <h3>Unable to Load Companies</h3>
+      <p>{{ errorMessage }}</p>
+      <button type="button" class="primary-btn" (click)="loadCompanies()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Try Again
+      </button>
+    </div>
+
+    <!-- No results after filter -->
+    <div class="empty-state"
+      *ngIf="!isLoading && !errorMessage && companies.length > 0 && filteredCompanies.length === 0">
+      <div class="empty-icon">🔍</div>
+      <h3>No Matches Found</h3>
+      <p>No companies match "<strong>{{ searchTerm }}</strong>". Try a different search term.</p>
+      <button type="button" class="primary-btn" (click)="clearSearch()">Clear Search</button>
+    </div>
+
+    <!-- No companies at all -->
+    <div class="empty-state" *ngIf="!isLoading && !errorMessage && companies.length === 0">
+      <div class="empty-icon">🏢</div>
+      <h3>No Companies Yet</h3>
+      <p>Check back soon – companies and job listings are on their way.</p>
+    </div>
+
+    <!-- Results -->
+    <ng-container *ngIf="!isLoading && !errorMessage && filteredCompanies.length > 0">
+
+      <div class="results-header">
+        <div>
+          <h2>{{ filteredCompanies.length }} {{ filteredCompanies.length === 1 ? 'Company' : 'Companies' }} Found</h2>
+          <p *ngIf="totalPages > 1">
+            Showing {{ showingStart }}–{{ showingEnd }} of {{ filteredCompanies.length }} results
+          </p>
+        </div>
+      </div>
+
+      <div class="companies-grid">
+        <article
+          class="company-card"
+          *ngFor="let company of paginatedCompanies; trackBy: trackById; let i = index"
+          [style.animation-delay.ms]="i * 60"
+        >
+          <!-- Logo -->
+          <div class="card-logo-area">
+            <div class="card-logo-fallback">{{ getInitial(company.name) }}</div>
+            <img
+              *ngIf="getCompanyLogo(company)"
+              [src]="getCompanyLogo(company)!"
+              [alt]="company.name + ' logo'"
+              class="card-logo-img"
+              (error)="onImgError($event)"
+            />
+          </div>
+
+          <!-- Name + badge -->
+          <div class="card-name-row">
+            <h3 class="card-name">{{ company.name }}</h3>
+            <span class="card-jobs-badge" [class.badge--zero]="company.jobs.length === 0">
+              {{ company.jobs.length }} {{ company.jobs.length === 1 ? 'job' : 'jobs' }}
+            </span>
+          </div>
+
+          <!-- Job title pills -->
+          <div class="card-jobs" *ngIf="company.jobs.length > 0">
+            <div class="card-job-pill" *ngFor="let job of company.jobs.slice(0, 4)">
+              <span class="pill-dot"></span>
+              {{ job.title }}
+            </div>
+            <span class="card-more" *ngIf="company.jobs.length > 4">
+              +{{ company.jobs.length - 4 }} more position{{ company.jobs.length - 4 === 1 ? '' : 's' }}
+            </span>
+          </div>
+
+          <p class="card-no-jobs" *ngIf="company.jobs.length === 0">
+            No active openings at this time
+          </p>
+
+          <!-- Card footer -->
+          <div class="card-footer">
+            <span class="card-view-label">Browse Positions</span>
+            <svg class="card-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </article>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" *ngIf="totalPages > 1">
+        <button type="button" class="page-btn page-btn--nav"
+          (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" aria-label="Previous page">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <button type="button" class="page-btn" *ngFor="let p of pageNumbers"
+          [class.is-active]="p === currentPage" (click)="goToPage(p)">{{ p }}</button>
+        <button type="button" class="page-btn page-btn--nav"
+          (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" aria-label="Next page">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
+    </ng-container>
+  </div>
+
+  <!-- â”€â”€ Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <footer class="site-footer">
+    <div class="site-footer__bg">
+      <span class="site-footer__orb site-footer__orb--primary"></span>
+      <span class="site-footer__orb site-footer__orb--accent"></span>
+    </div>
+
+    <div class="site-footer__container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <div class="site-footer__logo">
+            <h3>JobPortal</h3>
+          </div>
+          <p>
+            Your trusted partner in finding the perfect career opportunity.
+            Connect with top employers and build your professional future with confidence.
+          </p>
+          <div class="site-footer__social">
+            <a href="https://twitter.com/jobportal" target="_blank" rel="noopener noreferrer"
+              class="site-footer__social-link site-footer__social-link--twitter" aria-label="JobPortal on Twitter">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+              </svg>
+            </a>
+            <a href="https://linkedin.com/company/jobportal" target="_blank" rel="noopener noreferrer"
+              class="site-footer__social-link site-footer__social-link--linkedin" aria-label="JobPortal on LinkedIn">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+            </a>
+            <a href="https://github.com/jobportal" target="_blank" rel="noopener noreferrer"
+              class="site-footer__social-link site-footer__social-link--github" aria-label="JobPortal on GitHub">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+              </svg>
+            </a>
+            <a href="https://instagram.com/jobportal" target="_blank" rel="noopener noreferrer"
+              class="site-footer__social-link site-footer__social-link--instagram" aria-label="JobPortal on Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="site-footer__column">
+          <h4>For Job Seekers</h4>
+          <ul>
+            <li>
+              <a routerLink="/jobs" class="site-footer__link">
+                <span class="site-footer__dot site-footer__dot--primary"></span>Browse Jobs
+              </a>
+            </li>
+            <li>
+              <a routerLink="/companies" class="site-footer__link">
+                <span class="site-footer__dot site-footer__dot--primary"></span>Companies
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="site-footer__column">
+          <h4>For Employers</h4>
+          <ul>
+            <li>
+              <a routerLink="/login" class="site-footer__link">
+                <span class="site-footer__dot site-footer__dot--accent"></span>Post a Job
+              </a>
+            </li>
+            <li>
+              <a routerLink="/login" class="site-footer__link">
+                <span class="site-footer__dot site-footer__dot--accent"></span>Browse Candidates
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="site-footer__divider"></div>
+
+      <div class="site-footer__bottom">
+        <div class="site-footer__policies">
+          <span class="site-footer__policy">Privacy Policy</span>
+          <span class="site-footer__policy">Terms of Service</span>
+          <span class="site-footer__policy">Cookie Policy</span>
+          <a class="site-footer__policy" href="mailto:support@jobportal.com">Contact Us</a>
+        </div>
+        <div class="site-footer__credits">
+          <div class="site-footer__copyright">&copy; 2026 JobPortal. All rights reserved.</div>
+          <div class="site-footer__note">Made with love for job seekers worldwide</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</section>

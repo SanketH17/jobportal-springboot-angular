@@ -1,0 +1,118 @@
+<header class="site-header">
+  <div class="site-header__content">
+
+    <!-- Logo -->
+    <a class="site-header__logo" routerLink="/companies">
+      <span class="logo-text">JobPortal</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="site-header__nav">
+      <a routerLink="/companies" routerLinkActive="is-active">Companies</a>
+      <a routerLink="/jobs" routerLinkActive="is-active">Find Jobs</a>
+      <a routerLink="/contact" routerLinkActive="is-active">Contact</a>
+      <ng-container *ngIf="isJobSeeker$ | async">
+        <a routerLink="/jobseeker/saved-jobs" routerLinkActive="is-active">Saved Jobs</a>
+        <a routerLink="/jobseeker/applications" routerLinkActive="is-active">Applications</a>
+      </ng-container>
+      <ng-container *ngIf="isEmployer$ | async">
+        <a routerLink="/employer/jobs" routerLinkActive="is-active">My Job Postings</a>
+      </ng-container>
+      <ng-container *ngIf="isAdmin$ | async">
+        <a routerLink="/admin/companies" routerLinkActive="is-active">Companies</a>
+        <a routerLink="/admin/contacts" routerLinkActive="is-active">Messages</a>
+        <a routerLink="/admin/users" routerLinkActive="is-active">Users</a>
+      </ng-container>
+    </nav>
+
+    <!-- Actions -->
+    <div class="site-header__actions">
+      <!-- Theme toggle -->
+      <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+        <!-- Sun -->
+        <svg *ngIf="themeService.isDark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="18" height="18">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07-.71.71M6.34 17.66l-.71.71m12.02 0-.71-.71M6.34 6.34l-.71-.71M12 7a5 5 0 1 0 0 10A5 5 0 0 0 12 7z"/>
+        </svg>
+        <!-- Moon -->
+        <svg *ngIf="!themeService.isDark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="18" height="18">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <ng-container *ngIf="currentUser$ | async as currentUser; else guestActions">
+        <!-- User dropdown -->
+        <div class="user-dropdown-wrapper" (click)="$event.stopPropagation()">
+          <button class="user-avatar-btn" type="button" (click)="toggleDropdown()">
+            <div class="user-avatar">{{ currentUser.name.charAt(0).toUpperCase() }}</div>
+            <div class="user-info">
+              <span class="user-name">{{ currentUser.name }}</span>
+              <span class="user-role">{{ getRoleLabel(currentUser.role) }}</span>
+            </div>
+            <svg class="chevron" [class.is-open]="showUserDropdown" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="user-dropdown" *ngIf="showUserDropdown">
+            <ng-container *ngIf="isJobSeeker$ | async">
+              <a class="dropdown-item" routerLink="/jobseeker/profile" (click)="showUserDropdown = false">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="16" height="16">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A8.966 8.966 0 0112 15c2.21 0 4.233.797 5.879 2.11M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                My Profile
+              </a>
+              <div class="dropdown-divider"></div>
+            </ng-container>
+            <button class="dropdown-item dropdown-item--danger" type="button" (click)="logout()" [disabled]="isLoggingOut">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="16" height="16">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+              {{ isLoggingOut ? 'Signing out…' : 'Logout' }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #guestActions>
+        <a class="btn btn-ghost" routerLink="/login">Log In</a>
+        <a class="btn btn-primary" routerLink="/register">Sign Up</a>
+      </ng-template>
+
+      <!-- Hamburger -->
+      <button class="hamburger" type="button" (click)="toggleMobileMenu()" aria-label="Toggle navigation menu">
+        <span class="hamburger-line" [class.is-open]="isMobileMenuOpen"></span>
+        <span class="hamburger-line" [class.is-open]="isMobileMenuOpen"></span>
+        <span class="hamburger-line" [class.is-open]="isMobileMenuOpen"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" *ngIf="isMobileMenuOpen">
+    <nav class="mobile-nav">
+      <a routerLink="/companies" routerLinkActive="is-active" (click)="closeMobileMenu()">Companies</a>
+      <a routerLink="/jobs" routerLinkActive="is-active" (click)="closeMobileMenu()">Find Jobs</a>
+      <a routerLink="/contact" routerLinkActive="is-active" (click)="closeMobileMenu()">Contact</a>
+      <ng-container *ngIf="isJobSeeker$ | async">
+        <a routerLink="/jobseeker/profile" routerLinkActive="is-active" (click)="closeMobileMenu()">My Profile</a>
+        <a routerLink="/jobseeker/saved-jobs" routerLinkActive="is-active" (click)="closeMobileMenu()">Saved Jobs</a>
+        <a routerLink="/jobseeker/applications" routerLinkActive="is-active" (click)="closeMobileMenu()">Applications</a>
+      </ng-container>
+      <ng-container *ngIf="isEmployer$ | async">
+        <a routerLink="/employer/jobs" routerLinkActive="is-active" (click)="closeMobileMenu()">My Job Postings</a>
+      </ng-container>
+      <ng-container *ngIf="isAdmin$ | async">
+        <a routerLink="/admin/companies" routerLinkActive="is-active" (click)="closeMobileMenu()">Companies</a>
+        <a routerLink="/admin/contacts" routerLinkActive="is-active" (click)="closeMobileMenu()">Messages</a>
+        <a routerLink="/admin/users" routerLinkActive="is-active" (click)="closeMobileMenu()">Users</a>
+      </ng-container>
+      <ng-container *ngIf="currentUser$ | async; else mobileGuest">
+        <button class="mobile-logout" type="button" (click)="logout()" [disabled]="isLoggingOut">
+          {{ isLoggingOut ? 'Signing out…' : 'Logout' }}
+        </button>
+      </ng-container>
+      <ng-template #mobileGuest>
+        <a class="mobile-btn mobile-btn--ghost" routerLink="/login" (click)="closeMobileMenu()">Log In</a>
+        <a class="mobile-btn mobile-btn--primary" routerLink="/register" (click)="closeMobileMenu()">Sign Up</a>
+      </ng-template>
+    </nav>
+  </div>
+</header>

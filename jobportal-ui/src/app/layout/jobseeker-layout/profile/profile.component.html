@@ -1,0 +1,199 @@
+<!-- Toast -->
+<div class="toast-stack" *ngIf="successMessage || errorMessage">
+  <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+</div>
+
+<section class="profile-page">
+  <div class="profile-container">
+    <div class="page-header">
+      <h1>My Profile</h1>
+      <p>Keep your profile up to date to get the best job matches</p>
+    </div>
+
+    <!-- Loading skeleton -->
+    <div class="card skeleton-mode" *ngIf="isLoading">
+      <div class="skeleton-avatar"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line skeleton-line--lg"></div>
+        <div class="skeleton-line skeleton-line--md"></div>
+        <div class="skeleton-line skeleton-line--sm"></div>
+        <div class="skeleton-line skeleton-line--md"></div>
+      </div>
+    </div>
+
+    <!-- Profile Form -->
+    <form *ngIf="!isLoading" [formGroup]="profileForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+
+        <!-- Left Column -->
+        <div>
+          <!-- Avatar Card -->
+          <div class="card avatar-card">
+            <h2 class="card-title">Profile Picture</h2>
+            <div class="avatar-wrapper">
+              <div class="avatar-circle" *ngIf="!currentPictureUrl">
+                <span>{{ (authService.getCurrentUser()?.name || 'U').charAt(0) }}</span>
+              </div>
+              <img
+                *ngIf="currentPictureUrl"
+                [src]="currentPictureUrl"
+                alt="Profile"
+                class="avatar-img"
+              />
+            </div>
+            <div class="file-actions">
+              <label class="upload-btn" for="pictureInput">
+                {{ currentPictureUrl ? 'Change Photo' : 'Upload Photo' }}
+              </label>
+              <input
+                id="pictureInput"
+                type="file"
+                accept="image/*"
+                class="hidden-input"
+                (change)="onPictureChange($event)"
+              />
+              <button
+                *ngIf="currentPictureUrl"
+                type="button"
+                class="remove-btn"
+                (click)="removePicture()"
+              >
+                Remove
+              </button>
+            </div>
+            <p class="hint">JPG, PNG or GIF — max 5 MB</p>
+          </div>
+
+          <!-- Resume Card -->
+          <div class="card resume-card">
+            <h2 class="card-title">Resume / CV</h2>
+
+            <div class="resume-existing" *ngIf="hasResume && !selectedResumeFile">
+              <div class="resume-file-info">
+                <div class="resume-icon">📄</div>
+                <div>
+                  <p class="resume-name">resume.pdf</p>
+                  <p class="resume-sub">Uploaded</p>
+                </div>
+              </div>
+              <div class="resume-actions">
+                <button type="button" class="ghost-button ghost-button--sm" (click)="downloadResume()">Download</button>
+                <button type="button" class="remove-btn remove-btn--sm" (click)="removeResume()">Remove</button>
+              </div>
+            </div>
+
+            <div class="resume-new" *ngIf="selectedResumeFile">
+              <div class="resume-file-info">
+                <div class="resume-icon">📄</div>
+                <div>
+                  <p class="resume-name">{{ selectedResumeFile.name }}</p>
+                  <p class="resume-sub">Ready to upload</p>
+                </div>
+              </div>
+              <div class="resume-actions">
+                <button type="button" class="remove-btn remove-btn--sm" (click)="removeResume()">Remove</button>
+              </div>
+            </div>
+
+            <div *ngIf="!hasResume && !selectedResumeFile">
+              <label class="upload-btn" for="resumeInput">Upload Resume (PDF)</label>
+              <input
+                id="resumeInput"
+                type="file"
+                accept="application/pdf"
+                class="hidden-input"
+                (change)="onResumeChange($event)"
+              />
+              <p class="hint">PDF only — max 10 MB</p>
+            </div>
+
+            <div *ngIf="!hasResume && selectedResumeFile" class="upload-replace">
+              <label class="upload-btn upload-btn--sm" for="resumeInputReplace">Replace Resume</label>
+              <input
+                id="resumeInputReplace"
+                type="file"
+                accept="application/pdf"
+                class="hidden-input"
+                (change)="onResumeChange($event)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <div class="card">
+            <h2 class="card-title">Professional Details</h2>
+
+            <div class="form-field">
+              <label class="form-label">Job Title <span class="required">*</span></label>
+              <input
+                type="text"
+                class="form-input"
+                [class.input--error]="isInvalid('jobTitle')"
+                formControlName="jobTitle"
+                placeholder="e.g. Full Stack Developer"
+              />
+              <span class="field-error" *ngIf="isInvalid('jobTitle')">Job title is required.</span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">Location <span class="required">*</span></label>
+              <input
+                type="text"
+                class="form-input"
+                [class.input--error]="isInvalid('location')"
+                formControlName="location"
+                placeholder="e.g. New York, NY"
+              />
+              <span class="field-error" *ngIf="isInvalid('location')">Location is required.</span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">Experience Level <span class="required">*</span></label>
+              <select
+                class="form-select"
+                [class.input--error]="isInvalid('experienceLevel')"
+                formControlName="experienceLevel"
+              >
+                <option value="" disabled>Select level…</option>
+                <option *ngFor="let level of experienceLevels" [value]="level">{{ level | titlecase }}</option>
+              </select>
+              <span class="field-error" *ngIf="isInvalid('experienceLevel')">Experience level is required.</span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">Professional Bio <span class="required">*</span></label>
+              <textarea
+                class="form-textarea"
+                [class.input--error]="isInvalid('professionalBio')"
+                formControlName="professionalBio"
+                rows="5"
+                placeholder="Tell employers about yourself, your skills, and what you're looking for..."
+              ></textarea>
+              <span class="field-error" *ngIf="isInvalid('professionalBio')">Professional bio is required.</span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">Portfolio / Website <span class="optional">(optional)</span></label>
+              <input
+                type="url"
+                class="form-input"
+                formControlName="portfolioWebsite"
+                placeholder="https://yourportfolio.com"
+              />
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="primary-button" [disabled]="isSaving">
+                {{ isSaving ? 'Saving…' : 'Save Profile' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</section>

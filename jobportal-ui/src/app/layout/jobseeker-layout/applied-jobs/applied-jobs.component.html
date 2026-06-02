@@ -1,0 +1,125 @@
+<!-- Toast -->
+<div class="toast-stack" *ngIf="successMessage || toastErrorMessage">
+  <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert error" *ngIf="toastErrorMessage">{{ toastErrorMessage }}</div>
+</div>
+
+<section class="applied-jobs-page">
+  <div class="applied-container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1>My Applications</h1>
+        <p>Track the status of all your job applications</p>
+      </div>
+      <div class="count-badge" *ngIf="!isLoading">
+        <span class="count-num">{{ applications.length }}</span>
+        <span class="count-label">Applied</span>
+      </div>
+    </div>
+
+    <!-- Skeleton -->
+    <ng-container *ngIf="isLoading">
+      <div class="job-card skeleton-card" *ngFor="let _ of skeletonItems">
+        <div class="skeleton-logo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-line skeleton-line--lg"></div>
+          <div class="skeleton-line skeleton-line--md"></div>
+          <div class="skeleton-line skeleton-line--sm"></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Error -->
+    <div class="empty-state" *ngIf="!isLoading && errorMessage">
+      <div class="empty-icon">⚠️</div>
+      <h3>{{ errorMessage }}</h3>
+    </div>
+
+    <!-- Empty -->
+    <div class="empty-state" *ngIf="!isLoading && !errorMessage && applications.length === 0">
+      <div class="empty-icon">📋</div>
+      <h3>No Applications Yet</h3>
+      <p>Start applying for jobs to track your progress here.</p>
+      <a routerLink="/jobs" class="primary-button">Browse Jobs</a>
+    </div>
+
+    <!-- Applications List -->
+    <ng-container *ngIf="!isLoading && !errorMessage">
+      <div class="job-card" *ngFor="let app of applications; trackBy: trackById">
+
+        <!-- Logo -->
+        <div class="job-logo">
+          <img
+            *ngIf="app.job.companyLogo"
+            [src]="app.job.companyLogo"
+            [alt]="app.job.companyName"
+            class="logo-img"
+          />
+          <span *ngIf="!app.job.companyLogo" class="logo-letter">
+            {{ (app.job.companyName || 'C').charAt(0) }}
+          </span>
+        </div>
+
+        <!-- Body -->
+        <div class="job-body">
+          <div class="job-top">
+            <a [routerLink]="['/jobs', app.job.id]" class="job-title">{{ app.job.title }}</a>
+            <span class="badge" [class]="'badge ' + getStatusClass(app.status)">{{ app.status }}</span>
+          </div>
+
+          <div class="job-meta">
+            <span class="company-name">{{ app.job.companyName }}</span>
+            <span class="dot">•</span>
+            <span>{{ app.job.location || 'N/A' }}</span>
+            <span class="dot">•</span>
+            <span>{{ app.job.workType || 'N/A' }}</span>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge badge--primary" *ngIf="app.job.jobType">{{ app.job.jobType }}</span>
+            <span class="badge badge--gray" *ngIf="app.job.experienceLevel">{{ app.job.experienceLevel }}</span>
+          </div>
+
+          <div class="cover-letter" *ngIf="app.coverLetter">
+            <span class="cl-label">Cover letter:</span> {{ app.coverLetter }}
+          </div>
+        </div>
+
+        <!-- Footer actions -->
+        <div class="job-actions">
+          <div class="meta-right">
+            <span class="salary">{{ formatSalary(app.job.salaryMin, app.job.salaryMax) }}</span>
+            <span class="applied-time">Applied {{ getTimeAgo(app.appliedAt) }}</span>
+          </div>
+          <button
+            *ngIf="app.status !== 'REJECTED' && app.status !== 'HIRED'"
+            type="button"
+            class="withdraw-button"
+            (click)="openWithdrawModal(app.job.id)"
+          >
+            Withdraw
+          </button>
+        </div>
+
+      </div>
+    </ng-container>
+
+  </div>
+</section>
+
+<!-- Withdraw Modal -->
+<div class="modal-backdrop" *ngIf="showWithdrawModal">
+  <div class="modal-card">
+    <div class="modal-icon">!</div>
+    <h3 class="modal-title">Withdraw Application?</h3>
+    <p class="modal-text">Are you sure you want to withdraw this application? This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="ghost-button" (click)="closeWithdrawModal()" [disabled]="isWithdrawing">Cancel</button>
+      <button type="button" class="danger-button" (click)="confirmWithdraw()" [disabled]="isWithdrawing">
+        {{ isWithdrawing ? 'Withdrawing…' : 'Yes, Withdraw' }}
+      </button>
+    </div>
+  </div>
+</div>

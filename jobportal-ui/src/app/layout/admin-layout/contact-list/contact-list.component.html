@@ -1,0 +1,219 @@
+<section class="admin-contacts">
+  <div class="admin-container">
+    <div class="admin-header">
+      <div>
+        <h1>Contact Messages</h1>
+        <p>View and manage contact form submissions</p>
+      </div>
+      <button type="button" class="refresh-button" (click)="loadMessages()" [disabled]="isLoading">
+        {{ isLoading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <div class="toast-stack" *ngIf="successMessage || errorMessage">
+      <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    </div>
+
+    <div class="controls-card">
+      <div class="control-group">
+        <label for="sortBy">Sort By:</label>
+        <select id="sortBy" [value]="sortBy" (change)="handleSortChange($any($event.target).value)">
+          <option value="createdAt">Date Created</option>
+          <option value="name">Name</option>
+          <option value="email">Email</option>
+          <option value="subject">Subject</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sortDir">Direction:</label>
+        <select id="sortDir" [value]="sortDir" (change)="handleSortDirChange($any($event.target).value)">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="pageSize">Per Page:</label>
+        <select id="pageSize" [value]="pageSize" (change)="handlePageSizeChange($any($event.target).value)">
+          <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+        </select>
+      </div>
+
+      <div class="summary">
+        Showing <span>{{ messages.length }}</span> of <span>{{ totalElements }}</span> messages
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>User Type</th>
+              <th>Subject</th>
+              <th>Message Preview</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="isLoading; else loadedRows">
+              <tr class="skeleton-row" *ngFor="let _ of skeletonRows">
+                <td><div class="skeleton-line skeleton-line--xs"></div></td>
+                <td><div class="skeleton-line"></div></td>
+                <td><div class="skeleton-line"></div></td>
+                <td><div class="skeleton-line skeleton-line--sm"></div></td>
+                <td><div class="skeleton-line"></div></td>
+                <td><div class="skeleton-line"></div></td>
+                <td><div class="skeleton-line skeleton-line--sm"></div></td>
+                <td><div class="skeleton-line skeleton-line--sm"></div></td>
+                <td><div class="skeleton-line skeleton-line--sm"></div></td>
+              </tr>
+            </ng-container>
+
+            <ng-template #loadedRows>
+              <tr *ngIf="messages.length === 0">
+                <td colspan="9" class="empty-state">No contact messages found.</td>
+              </tr>
+
+              <ng-container *ngFor="let message of messages; trackBy: trackById">
+                <tr
+                  class="data-row"
+                  (click)="toggleRow(message)"
+                  [class.is-expanded]="expandedMessageId === message.id"
+                >
+                  <td>{{ message.id }}</td>
+                  <td>{{ message.name || 'N/A' }}</td>
+                  <td>{{ message.email || 'N/A' }}</td>
+                  <td>
+                    <span class="user-type-pill">{{ message.userType || 'N/A' }}</span>
+                  </td>
+                  <td>{{ message.subject || 'N/A' }}</td>
+                  <td>
+                    <div class="message-preview">{{ message.message || 'N/A' }}</div>
+                  </td>
+                  <td>
+                    <span class="status-pill" [ngClass]="getStatusClass(message.status)">
+                      {{ message.status || 'N/A' }}
+                    </span>
+                  </td>
+                  <td>{{ formatDate(message.createdAt) }}</td>
+                  <td>
+                    <button
+                      *ngIf="canClose(message)"
+                      class="close-button"
+                      type="button"
+                      (click)="openCloseConfirm(message, $event)"
+                    >
+                      Close
+                    </button>
+                  </td>
+                </tr>
+
+                <tr *ngIf="expandedMessageId === message.id" class="detail-row">
+                  <td colspan="9">
+                    <div class="detail-grid">
+                      <div>
+                        <span class="detail-label">Name</span>
+                        <p>{{ message.name || 'N/A' }}</p>
+                      </div>
+                      <div>
+                        <span class="detail-label">Email</span>
+                        <p>{{ message.email || 'N/A' }}</p>
+                      </div>
+                      <div>
+                        <span class="detail-label">User Type</span>
+                        <p>{{ message.userType || 'N/A' }}</p>
+                      </div>
+                      <div>
+                        <span class="detail-label">Status</span>
+                        <p>{{ message.status || 'N/A' }}</p>
+                      </div>
+                      <div>
+                        <span class="detail-label">Date Submitted</span>
+                        <p>{{ formatDate(message.createdAt) }}</p>
+                      </div>
+                      <div>
+                        <span class="detail-label">Subject</span>
+                        <p>{{ message.subject || 'N/A' }}</p>
+                      </div>
+                      <div class="detail-message">
+                        <span class="detail-label">Message</span>
+                        <div class="detail-message-body">
+                          {{ message.message || 'N/A' }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+            </ng-template>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" *ngIf="!isLoading && totalPages > 0">
+        <div class="page-info">
+          Page <span>{{ pageNumber + 1 }}</span> of <span>{{ totalPages }}</span>
+        </div>
+
+        <div class="page-controls">
+          <button type="button" (click)="goToPage(0)" [disabled]="pageNumber === 0">
+            <<
+          </button>
+          <button type="button" (click)="goToPage(pageNumber - 1)" [disabled]="pageNumber === 0">
+            <
+          </button>
+
+          <button
+            type="button"
+            class="page-number"
+            *ngFor="let page of pageNumbers"
+            [class.is-active]="pageNumber === page"
+            (click)="goToPage(page)"
+          >
+            {{ page + 1 }}
+          </button>
+
+          <button
+            type="button"
+            (click)="goToPage(pageNumber + 1)"
+            [disabled]="pageNumber >= totalPages - 1"
+          >
+            >
+          </button>
+          <button
+            type="button"
+            (click)="goToPage(totalPages - 1)"
+            [disabled]="pageNumber >= totalPages - 1"
+          >
+            >>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" *ngIf="showConfirmModal">
+      <div class="modal-card">
+        <div class="modal-icon">!</div>
+        <h3>Confirm Close Message</h3>
+        <p>Please confirm that this message has been handled.</p>
+        <p>Are you sure you want to close this message?</p>
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-button" (click)="cancelClose()">Cancel</button>
+          <button type="button" class="danger-button" (click)="confirmClose()" [disabled]="isClosing">
+            {{ isClosing ? 'Closing...' : 'Yes, Close Message' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

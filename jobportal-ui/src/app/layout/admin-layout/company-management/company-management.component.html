@@ -1,0 +1,383 @@
+<section class="admin-companies">
+  <div class="admin-container">
+    <div class="admin-header">
+      <div>
+        <h1>Company Management</h1>
+        <p>Create and manage companies in the system</p>
+      </div>
+      <button
+        type="button"
+        class="add-button"
+        (click)="handleAddNew()"
+        [disabled]="isAddingNew || editingCompanyId !== null"
+      >
+        + Add New Company
+      </button>
+    </div>
+
+    <div class="toast-stack" *ngIf="successMessage || errorMessage">
+      <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    </div>
+
+    <div class="loading" *ngIf="isLoading">
+      <div class="loading-spinner"></div>
+    </div>
+
+    <div class="table-card" *ngIf="!isLoading">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Industry</th>
+              <th>Size</th>
+              <th>Rating</th>
+              <th>Founded</th>
+              <th>Employees</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-form" *ngIf="isAddingNew">
+              <td colspan="7">
+                <h3>Add New Company</h3>
+                <form class="form-stack" [formGroup]="form" (ngSubmit)="submitCompany(null)">
+                  <div class="form-grid form-grid--six">
+                    <div class="form-field">
+                      <label for="name">Company Name *</label>
+                      <input
+                        id="name"
+                        type="text"
+                        formControlName="name"
+                        required
+                        placeholder="Enter company name"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label for="industry">Industry</label>
+                      <input
+                        id="industry"
+                        type="text"
+                        formControlName="industry"
+                        placeholder="e.g. Technology"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label for="size">Size</label>
+                      <input
+                        id="size"
+                        type="text"
+                        formControlName="size"
+                        placeholder="e.g. Medium"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label for="rating">Rating</label>
+                      <input
+                        id="rating"
+                        type="number"
+                        min="0"
+                        max="5"
+                        step="0.1"
+                        formControlName="rating"
+                        placeholder="0-5"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label for="founded">Founded</label>
+                      <input
+                        id="founded"
+                        type="number"
+                        min="1800"
+                        [attr.max]="currentYear"
+                        formControlName="founded"
+                        placeholder="Year"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label for="employees">Employees</label>
+                      <input
+                        id="employees"
+                        type="number"
+                        min="1"
+                        formControlName="employees"
+                        placeholder="Number"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-grid form-grid--three">
+                    <div class="form-field">
+                      <label for="logo">Logo Path</label>
+                      <input
+                        id="logo"
+                        type="text"
+                        formControlName="logo"
+                        placeholder="/logos/company.png"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label for="locations">Locations</label>
+                      <input
+                        id="locations"
+                        type="text"
+                        formControlName="locations"
+                        placeholder="e.g. New York, London"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label for="website">Website</label>
+                      <input
+                        id="website"
+                        type="url"
+                        formControlName="website"
+                        placeholder="https://example.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="description">Description</label>
+                    <textarea
+                      id="description"
+                      rows="2"
+                      formControlName="description"
+                      placeholder="Company description"
+                    ></textarea>
+                  </div>
+
+                  <div class="form-actions">
+                    <button class="primary-action" type="submit" [disabled]="isSaving">
+                      {{ isSaving ? 'Saving...' : 'Save' }}
+                    </button>
+                    <button class="ghost-action" type="button" (click)="handleCancel()">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </td>
+            </tr>
+
+            <tr *ngIf="companies.length === 0 && !isAddingNew">
+              <td colspan="7" class="empty-state">
+                No companies found. Click "Add New Company" to create one.
+              </td>
+            </tr>
+
+            <ng-container *ngFor="let company of companies">
+              <tr [class.is-editing]="editingCompanyId === company.id">
+                <td>
+                  <div class="company-cell">
+                    <ng-container *ngIf="company.logo; else logoFallback">
+                      <img [src]="company.logo" [alt]="company.name" />
+                    </ng-container>
+                    <ng-template #logoFallback>
+                      <div class="company-placeholder">
+                        <svg class="placeholder-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                          ></path>
+                        </svg>
+                      </div>
+                    </ng-template>
+                    <span class="company-name">{{ company.name }}</span>
+                  </div>
+                </td>
+                <td>{{ company.industry || 'N/A' }}</td>
+                <td>{{ company.size || 'N/A' }}</td>
+                <td>
+                  <ng-container *ngIf="company.rating !== null && company.rating !== undefined; else ratingNA">
+                    <div class="rating">
+                      <svg class="rating-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                      <span>{{ company.rating | number:'1.1-1' }}</span>
+                    </div>
+                  </ng-container>
+                  <ng-template #ratingNA>N/A</ng-template>
+                </td>
+                <td>{{ company.founded || 'N/A' }}</td>
+                <td>
+                  <ng-container *ngIf="company.employees !== null && company.employees !== undefined; else employeesNA">
+                    {{ company.employees | number }}
+                  </ng-container>
+                  <ng-template #employeesNA>N/A</ng-template>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      type="button"
+                      class="edit-button"
+                      (click)="handleEdit(company)"
+                      [disabled]="editingCompanyId !== null || isAddingNew"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="delete-button"
+                      (click)="handleDeleteClick(company)"
+                      [disabled]="editingCompanyId !== null || isAddingNew"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="row-form" *ngIf="editingCompanyId === company.id">
+                <td colspan="7">
+                  <h3>Edit Company</h3>
+                  <form class="form-stack" [formGroup]="form" (ngSubmit)="submitCompany(company.id)">
+                    <div class="form-grid form-grid--six">
+                      <div class="form-field">
+                        <label for="edit-name">Company Name *</label>
+                        <input
+                          id="edit-name"
+                          type="text"
+                          formControlName="name"
+                          required
+                          placeholder="Enter company name"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label for="edit-industry">Industry</label>
+                        <input
+                          id="edit-industry"
+                          type="text"
+                          formControlName="industry"
+                          placeholder="e.g. Technology"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label for="edit-size">Size</label>
+                        <input
+                          id="edit-size"
+                          type="text"
+                          formControlName="size"
+                          placeholder="e.g. Medium"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label for="edit-rating">Rating</label>
+                        <input
+                          id="edit-rating"
+                          type="number"
+                          min="0"
+                          max="5"
+                          step="0.1"
+                          formControlName="rating"
+                          placeholder="0-5"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label for="edit-founded">Founded</label>
+                        <input
+                          id="edit-founded"
+                          type="number"
+                          min="1800"
+                          [attr.max]="currentYear"
+                          formControlName="founded"
+                          placeholder="Year"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label for="edit-employees">Employees</label>
+                        <input
+                          id="edit-employees"
+                          type="number"
+                          min="1"
+                          formControlName="employees"
+                          placeholder="Number"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="form-grid form-grid--three">
+                      <div class="form-field">
+                        <label for="edit-logo">Logo Path</label>
+                        <input
+                          id="edit-logo"
+                          type="text"
+                          formControlName="logo"
+                          placeholder="/logos/company.png"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label for="edit-locations">Locations</label>
+                        <input
+                          id="edit-locations"
+                          type="text"
+                          formControlName="locations"
+                          placeholder="e.g. New York, London"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label for="edit-website">Website</label>
+                        <input
+                          id="edit-website"
+                          type="url"
+                          formControlName="website"
+                          placeholder="https://example.com"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="form-field">
+                      <label for="edit-description">Description</label>
+                      <textarea
+                        id="edit-description"
+                        rows="2"
+                        formControlName="description"
+                        placeholder="Company description"
+                      ></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                      <button class="primary-action" type="submit" [disabled]="isSaving">
+                        {{ isSaving ? 'Saving...' : 'Update' }}
+                      </button>
+                      <button class="ghost-action" type="button" (click)="handleCancel()">
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="deleteConfirmation">
+    <div class="modal">
+      <div class="modal-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          ></path>
+        </svg>
+      </div>
+
+      <h2>Delete Company</h2>
+      <p>
+        Are you sure you want to delete
+        <span class="modal-company">{{ deleteConfirmation.name }}</span>?
+        This action cannot be undone.
+      </p>
+
+      <div class="modal-actions">
+        <button class="ghost-action" type="button" (click)="cancelDelete()">Cancel</button>
+        <button class="danger-action" type="button" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+</section>

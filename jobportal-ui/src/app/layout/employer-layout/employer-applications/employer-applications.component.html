@@ -1,0 +1,156 @@
+<section class="employer-applications">
+  <div class="employer-container">
+    <div class="employer-header">
+      <div>
+        <a class="back-link" routerLink="/employer/jobs">&larr; Back to My Jobs</a>
+        <h1>Job Applications</h1>
+        <p *ngIf="jobId">Applications for job #{{ jobId }}</p>
+      </div>
+      <button type="button" class="secondary-button" (click)="loadApplications()" [disabled]="isLoading">
+        {{ isLoading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <div class="toast-stack" *ngIf="successMessage || errorMessage">
+      <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    </div>
+
+    <ng-container *ngIf="!errorMessage; else errorState">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Applicant</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>Applied</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngIf="isLoading; else loadedRows">
+                <tr class="skeleton-row" *ngFor="let _ of skeletonRows">
+                  <td><div class="skeleton-line"></div></td>
+                  <td><div class="skeleton-line"></div></td>
+                  <td><div class="skeleton-line skeleton-line--sm"></div></td>
+                  <td><div class="skeleton-line skeleton-line--sm"></div></td>
+                  <td><div class="skeleton-line skeleton-line--xs"></div></td>
+                </tr>
+              </ng-container>
+
+              <ng-template #loadedRows>
+                <tr *ngIf="applications.length === 0">
+                  <td colspan="5" class="empty-state">
+                    <div class="empty-title">No applications yet</div>
+                    <div class="empty-subtitle">
+                      Applications will appear here once candidates apply for this job.
+                    </div>
+                  </td>
+                </tr>
+
+                <tr *ngFor="let application of applications; trackBy: trackById" class="data-row">
+                  <td>
+                    <div class="profile-preview">
+                      <div class="avatar">{{ getInitials(application.userName) }}</div>
+                      <div>
+                        <div class="profile-name">{{ application.userName || 'Unknown Applicant' }}</div>
+                        <div class="profile-subtitle">{{ getApplicantTitle(application) }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="contact-line">{{ application.userEmail || 'N/A' }}</div>
+                    <div class="contact-line">{{ application.userMobileNumber || 'N/A' }}</div>
+                  </td>
+                  <td>
+                    <span [class]="getStatusClass(application.status)">
+                      {{ getStatusLabel(application.status) }}
+                    </span>
+                  </td>
+                  <td>{{ formatDate(application.appliedAt) }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="edit-button"
+                      (click)="openEditModal(application)"
+                    >
+                      Update
+                    </button>
+                  </td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #errorState>
+      <div class="error-state">
+        <div class="error-title">Unable to load applications</div>
+        <div class="error-subtitle">Please try again or return to your job list.</div>
+        <div class="error-actions">
+          <button type="button" class="secondary-button" (click)="loadApplications()">Retry</button>
+          <a class="primary-button" routerLink="/employer/jobs">Back to Jobs</a>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</section>
+
+<!-- Update Application Modal -->
+<div class="modal-backdrop" *ngIf="showEditModal && editingApplication" (click)="closeEditModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()" [formGroup]="editForm">
+
+    <div class="modal-header">
+      <div>
+        <h3>Update Application</h3>
+        <p class="modal-subheader">{{ editingApplication.userName || 'Applicant' }}</p>
+      </div>
+      <button type="button" class="modal-close" (click)="closeEditModal()" [disabled]="isSaving">
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Status Field -->
+      <div class="form-field" [class.has-error]="editForm.get('status')?.invalid && editForm.get('status')?.touched">
+        <label for="edit-status">Status <span class="required">*</span></label>
+        <select id="edit-status" formControlName="status">
+          <option value="" disabled>Select a status</option>
+          <option *ngFor="let s of statusOptions" [value]="s">{{ getStatusLabel(s) }}</option>
+        </select>
+        <span class="field-error" *ngIf="editForm.get('status')?.hasError('required') && editForm.get('status')?.touched">
+          Status is required.
+        </span>
+      </div>
+
+      <!-- Notes Field -->
+      <div class="form-field">
+        <label for="edit-notes">Notes <span class="optional">(optional)</span></label>
+        <textarea
+          id="edit-notes"
+          formControlName="notes"
+          rows="3"
+          placeholder="Add review notes or feedback..."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="ghost-button" (click)="closeEditModal()" [disabled]="isSaving">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="primary-action"
+        (click)="submitEdit()"
+        [disabled]="editForm.invalid || isSaving"
+      >
+        {{ isSaving ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </div>
+</div>

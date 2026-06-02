@@ -1,0 +1,37 @@
+# Git
+.git
+.gitignore
+.gitattributes
+.editorconfig
+
+# Dependencies (rebuilt inside container)
+node_modules/
+
+# Angular build outputs
+dist/
+.angular/
+
+# IDE / editor
+.vscode/
+*.swp
+
+# Docs
+*.md
+README.md
+FrontendAngular_Guidelines.md
+
+# Docker files
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Test / coverage artifacts
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local env
+.env
+.env.*

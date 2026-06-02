@@ -1,0 +1,144 @@
+<section class="employer-jobs">
+  <div class="employer-container">
+    <div class="employer-header">
+      <div>
+        <h1>My Posted Jobs</h1>
+        <p>Manage your job postings and monitor activity</p>
+      </div>
+      <a class="primary-button" routerLink="/employer/jobs/new">Post a Job</a>
+    </div>
+
+    <div class="company-card" *ngIf="companyInfo?.name">
+      <div class="company-logo">
+        <img
+          *ngIf="companyInfo?.logo"
+          [src]="companyInfo?.logo"
+          [alt]="companyInfo?.name"
+        />
+        <span *ngIf="!companyInfo?.logo">{{ companyInfo?.name?.charAt(0) || 'C' }}</span>
+      </div>
+      <div class="company-details">
+        <h2>{{ companyInfo?.name }}</h2>
+        <p>Company Jobs Dashboard • {{ jobs.length }} {{ jobs.length === 1 ? 'Job' : 'Jobs' }} Posted</p>
+      </div>
+    </div>
+
+    <div class="toast-stack" *ngIf="successMessage || errorMessage">
+      <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Job Title</th>
+              <th>Location</th>
+              <th>Type</th>
+              <th>Salary</th>
+              <th>Applicants</th>
+              <th>Posted</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="isLoading; else loadedRows">
+              <tr class="skeleton-row" *ngFor="let _ of skeletonRows">
+                <td><div class="skeleton-line"></div></td>
+                <td><div class="skeleton-line"></div></td>
+                <td><div class="skeleton-line skeleton-line--sm"></div></td>
+                <td><div class="skeleton-line"></div></td>
+                <td><div class="skeleton-line skeleton-line--xs"></div></td>
+                <td><div class="skeleton-line skeleton-line--sm"></div></td>
+                <td><div class="skeleton-line skeleton-line--sm"></div></td>
+              </tr>
+            </ng-container>
+
+            <ng-template #loadedRows>
+              <tr *ngIf="jobs.length === 0">
+                <td colspan="7" class="empty-state">
+                  <div class="empty-title">No jobs posted yet</div>
+                  <div class="empty-subtitle">
+                    Start by posting your first job to attract top candidates.
+                  </div>
+                  <a class="secondary-button" routerLink="/employer/jobs/new">Post a Job</a>
+                </td>
+              </tr>
+
+              <tr *ngFor="let job of jobs; trackBy: trackById" class="data-row" [class.is-updating]="isUpdating(job.id)">
+                <td>
+                  <div class="job-title">{{ job.title }}</div>
+                  <div class="job-subtitle">{{ job.category || 'N/A' }}</div>
+                </td>
+                <td>{{ job.location || 'N/A' }}</td>
+                <td>
+                  <div class="type-stack">
+                    <span>{{ job.workType || 'N/A' }}</span>
+                    <span>{{ job.experienceLevel || 'N/A' }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="salary">
+                    {{ formatSalary(job.salaryMin, job.salaryMax, job.salaryCurrency || 'USD') }}
+                  </div>
+                  <div class="salary-period" *ngIf="job.salaryPeriod">per {{ job.salaryPeriod }}</div>
+                </td>
+                <td>
+                  <a
+                    class="app-count app-count-link"
+                    [routerLink]="['/employer/jobs', job.id, 'applications']"
+                  >
+                    {{ job.applicationsCount || 0 }}
+                  </a>
+                </td>
+                <td>{{ getTimeAgo(job.postedDate) }}</td>
+                <td>
+                  <div class="status-cell">
+                    <select
+                      [class]="getStatusSelectClass(job.status)"
+                      [value]="getStatusValue(job.status)"
+                      [disabled]="isUpdating(job.id)"
+                      (change)="promptStatusChange(job, $any($event.target).value)"
+                    >
+                      <option *ngFor="let status of statusOptions" [value]="status">
+                        {{ status }}
+                      </option>
+                    </select>
+                    <div class="status-loader" *ngIf="isUpdating(job.id)">
+                      <span class="spinner"></span>
+                      <span>Updating...</span>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" *ngIf="showConfirmModal && pendingStatusChange">
+      <div class="modal-card">
+        <div class="modal-icon">!</div>
+        <h3>Confirm Status Change</h3>
+        <p>
+          Are you sure you want to change
+          <strong>{{ pendingStatusChange.jobTitle || 'this job' }}</strong>
+          to
+          <strong>{{ pendingStatusChange.newStatus }}</strong>?
+        </p>
+        <p class="modal-hint" *ngIf="getStatusHint(pendingStatusChange.newStatus)">
+          {{ getStatusHint(pendingStatusChange.newStatus) }}
+        </p>
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-button" (click)="cancelStatusChange()">Cancel</button>
+          <button type="button" class="danger-button" (click)="confirmStatusChange()">
+            Yes, Change Status
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
